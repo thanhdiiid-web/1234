@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Châu cute</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Baloo 2', cursive;
+    background: #ffe066;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    margin-top: 20px;
+    color: #ff69b4;
+    font-size: 28px;
+    text-align: center;
+}
+
+#puzzle {
+    width: 90vw;
+    max-width: 400px;
+    aspect-ratio: 1/1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    margin-top: 20px;
+}
+
+.piece {
+    background-image: url('3.jpg'); /* ĐỔI ẢNH */
+    background-size: 100% 100%;
+    border-radius: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+
+.piece.selected {
+    transform: scale(0.9);
+    outline: 4px solid #ff69b4;
+}
+
+#message {
+    margin-top: 20px;
+    font-size: 22px;
+    color: #ff1493;
+    display: none;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Châu cute 🌼</h1>
+<div id="puzzle"></div>
+<div id="message">🎉 Iu Châu nhất trên đời 💖</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const message = document.getElementById("message");
+
+const size = 3;
+let pieces = [];
+let selectedPiece = null;
+
+// Tạo mảnh ghép
+for (let i = 0; i < size * size; i++) {
+    const piece = document.createElement("div");
+    piece.classList.add("piece");
+    piece.dataset.correct = i;
+
+    const x = (i % size) * 100 / (size - 1);
+    const y = Math.floor(i / size) * 100 / (size - 1);
+
+    piece.style.backgroundPosition = `${x}% ${y}%`;
+
+    pieces.push(piece);
+}
+
+// Xáo trộn
+pieces.sort(() => Math.random() - 0.5);
+pieces.forEach(piece => puzzle.appendChild(piece));
+
+// Chạm để đổi vị trí
+puzzle.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("piece")) return;
+
+    if (!selectedPiece) {
+        selectedPiece = e.target;
+        selectedPiece.classList.add("selected");
+    } else {
+        swapPieces(selectedPiece, e.target);
+        selectedPiece.classList.remove("selected");
+        selectedPiece = null;
+        checkWin();
+    }
+});
+
+function swapPieces(piece1, piece2) {
+    let temp = document.createElement("div");
+    puzzle.insertBefore(temp, piece1);
+    puzzle.insertBefore(piece1, piece2);
+    puzzle.insertBefore(piece2, temp);
+    puzzle.removeChild(temp);
+}
+
+function checkWin() {
+    let win = true;
+    [...puzzle.children].forEach((piece, index) => {
+        if (parseInt(piece.dataset.correct) !== index) {
+            win = false;
+        }
+    });
+
+    if (win) {
+        message.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>
